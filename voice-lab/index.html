@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会听，也会让话</title><link rel="stylesheet" href="./style.css"></head>
+<body><main>
+<header><div><small>人工智能概论 · 语音交互实验</small><h1>会听，也会让话</h1><p>比较直接取消与先暂停再判断的语音交互。</p></div><span id="connection">检查服务配置</span></header>
+<details><summary>检查模型服务连接</summary><button id="probe">检查端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p></details>
+<p id="hostHelp" hidden>在线模拟可直接体验。真实语音需要在电脑上启动已配置的本地服务，运行
+<code>python course_duplex/server.py --allow-github-pages</code>，再检查端口并选择真实语音。浏览器可能要求允许本地网络访问。</p>
+<section><div class="controls"><label>运行模式 <select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
+<label>策略 <select id="strategy"><option value="direct">直接取消</option><option value="two">先暂停再判断</option></select></label>
+<label>判断超时（毫秒） <input id="timeout" type="number" value="4000" min="100" max="10000"></label></div>
+<p id="state" role="status">空闲</p><button id="start">开始会话</button><button id="end" disabled>结束会话</button>
+<button id="mic" disabled>启用麦克风</button><small id="micStatus">麦克风关闭</small><p id="error" role="alert"></p></section>
+<div class="grid"><section><h2>语音对话</h2><div id="chat" aria-live="polite"></div>
+<label>调试文字 <input id="text" placeholder="模拟模式可输入文字"></label><button id="send">发送</button>
+<p><button id="demo">开始示例回答</button></p>
+<details><summary>手动播放控制（试验外调试）</summary>
+<button id="manualPause">暂停</button><button id="manualResume">恢复</button><button id="manualCancel">取消</button></details>
+<div id="mockPanel"><h3>模拟插话</h3><select id="script"><option>嗯，对</option><option>停一下，用一句话说。</option><option>先别讲这个，解释一下共振峰。</option></select><button id="inject">发送模拟插话</button></div>
+<p><small>真实模式请用麦克风讲话。模拟模式使用测试文字和系统朗读。</small></p></section>
+<section><h2>实验记录</h2><label>场景 <select id="scenario"><option>附和</option><option>明确打断</option><option>新请求</option></select></label>
+<label>真实意图 <select id="truth"><option value="continue">无需取消</option><option value="interrupt">需要取消</option><option value="uncertain">不确定</option></select></label>
+<label>来源 <select id="source"><option value="simulation">模拟</option><option value="live">真人实时</option><option value="replay">录音重放</option></select></label>
+<label>安排 <select id="order"><option value="alternate">交替</option><option value="random">随机</option></select></label><button id="next">安排下一次</button>
+<p><button id="trial">开始试验</button></p>
+<label>实际结果 <select id="outcome"><option value="unmeasured">未测</option><option value="success">成功</option><option value="failure">失败</option><option value="uncertain">不确定</option></select></label>
+<label><input id="correct" type="checkbox">恢复或新请求处理正确</label><label>备注 <input id="note"></label>
+<button id="finish">结束试验</button><button id="json">导出 JSON</button><button id="csv">导出 CSV</button><button id="clear">清除记录</button>
+<div id="stats">暂无试验</div></section></div>
+<section><h2>判断过程</h2><ol id="timeline"></ol><details><summary>诊断信息与计时口径</summary>
+<p>时长使用浏览器单调时钟。暂停和取消是软件操作，实际声学停止延迟未测。服务端时间独立记录。录音不保存。</p><pre id="diagnostic"></pre></details></section>
+<script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script>
+</main></body></html>
