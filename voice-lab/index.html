@@ -13,6 +13,7 @@
     <option value="ack">附和 · 嗯，对，你继续</option>
     <option value="request">新问题 · 先别讲这个，解释一下共振峰</option>
     <option value="stop">明确停止 · 停一下</option>
+    <option value="misread">识别出错 · 新请求被听成附和</option>
    </select>
   </label>
   <button id="learnPlay">播放过程</button><button id="learnNext">下一步</button><button id="learnReset">重来</button>
@@ -44,6 +45,26 @@
   <p>让两种方案听同样的插话。数一数附和时误取消了几次，再比较真正打断的成功次数和等待时间。结果由试验决定。</p>
  </div>
  <a class="learn-link" href="#experiment">进入操作与对比实验 ↓</a>
+</section>
+<section class="learn evidence" aria-labelledby="evidenceTitle">
+ <div class="learn-kicker">技术判断 · 证据与边界</div>
+ <h2 id="evidenceTitle">这算创新吗？为什么可能有用？</h2>
+ <p><strong>目前不能认定为原创算法。</strong> 识别插话、暂停和恢复已有研究与产品实践。这个网站展示的是一种可比较的实现，效果仍需实测。</p>
+ <div class="tech-grid">
+  <article><h3>别人已经做过什么</h3><p>2013 年的 PBR 研究利用增量识别结果预测是否理解插话，动态决定暂停或恢复。已有产品也提供软插话机制。</p></article>
+  <article><h3>我们实际做了什么</h3><p>把相同起声条件下的直接取消与先暂停再判断放在同一套网页链路中。现版使用已有文本规则判断，超时后恢复。这里没有训练新的识别模型。</p></article>
+  <article><h3>为什么可能有用</h3><p>声音开始时，系统还不知道用户要说什么。暂时停住并保留播放位置，给文字判断留出时间。若确实只是附和，就有机会接着说。</p></article>
+  <article><h3>什么时候可能更差</h3><p>识别错了、用户说得含糊或等待太久时，真正的请求可能被忽略。即使判断正确，附和也会造成停顿。当前使用固定超时，尚未实现证据质量驱动的动态等待。</p></article>
+ </div>
+ <details class="learn-tech"><summary>前人研究和产品资料</summary>
+  <ul>
+   <li><a href="https://aclanthology.org/W13-4063/" target="_blank" rel="noopener">Selfridge 等，SIGDIAL 2013，Continuously Predicting and Processing Barge-in</a>。论文使用增量识别稳定性与自适应阈值，和本网站的文本规则方案有所不同。</li>
+   <li><a href="https://docs.livekit.io/agents/logic/turns/adaptive-interruption-handling/" target="_blank" rel="noopener">LiveKit 自适应插话文档</a>。产品文档介绍用声学模型区分附和与主动插话。这里作为已有能力的例子。</li>
+  </ul>
+ </details>
+ <div class="learn-measure"><strong>什么才算值得继续研究的改进？</strong>
+  <p>在同样的声音和识别条件下，记录误取消率、真正打断的成功率和等待时间。还应与已有的软插话方法比较。只有结果支持，才能说明在哪些场景有优势。</p>
+ </div>
 </section>
 <details><summary>检查模型服务连接</summary><button id="probe">检查端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p></details>
 <p id="hostHelp" hidden>在线模拟可直接体验。真实语音需要在电脑上启动已配置的本地服务，运行
