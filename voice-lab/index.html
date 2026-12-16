@@ -1,12 +1,54 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>会听，也会让话</title><link rel="stylesheet" href="./style.css"></head>
+<title>会听，也会让话</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./explainer.css"></head>
 <body><main>
 <header><div><small>人工智能概论 · 语音交互实验</small><h1>会听，也会让话</h1><p>比较直接取消与先暂停再判断的语音交互。</p></div><span id="connection">检查服务配置</span></header>
+<section class="learn" aria-labelledby="learnTitle">
+ <div class="learn-kicker">零基础互动课堂 · 约 1 分钟</div>
+ <h2 id="learnTitle">你说“嗯”，机器人就该闭嘴吗？</h2>
+ <p>想象 AI 正在讲声音的故事。你可能只是表示听懂了，也可能想换个问题。选一个场景，看两种处理方式逐步发生什么。</p>
+ <div class="learn-controls">
+  <label>选择插话场景
+   <select id="learnScenario">
+    <option value="ack">附和 · 嗯，对，你继续</option>
+    <option value="request">新问题 · 先别讲这个，解释一下共振峰</option>
+    <option value="stop">明确停止 · 停一下</option>
+   </select>
+  </label>
+  <button id="learnPlay">播放过程</button><button id="learnNext">下一步</button><button id="learnReset">重来</button>
+ </div>
+ <div id="learnSteps" class="learn-steps" aria-label="演示进度"></div>
+ <div class="learn-pair">
+  <article class="learn-card direct-card">
+   <div class="learn-tag">方案 A · 基础做法</div><h3>听到声音就取消</h3>
+   <div class="learn-visual"><span class="learn-avatar">AI</span><div class="learn-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+   <strong id="learnAState"></strong><p id="learnADesc"></p>
+  </article>
+  <article class="learn-card two-card">
+   <div class="learn-tag">方案 B · 本项目做法</div><h3>先暂停，再判断</h3>
+   <div class="learn-visual"><span class="learn-avatar">AI</span><div class="learn-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+   <strong id="learnBState"></strong><p id="learnBDesc"></p>
+  </article>
+ </div>
+ <div class="learn-takeaway" aria-live="polite"><strong id="learnWhyTitle"></strong><p id="learnWhy"></p></div>
+ <p class="learn-note">这是教学情景动画，展示预设的可能流程。真实判断可能出错，效果需要通过试验测量。</p>
+ <details class="learn-tech" open><summary>这些技术为什么有用？</summary>
+  <div class="tech-grid">
+   <article><h3>① 起声检测</h3><p>像一个声音提醒器，发现有人开始讲话。它能尽快触发处理，通常无法单凭声音判断对方是否要抢话。</p></article>
+   <article><h3>② 语音转文字与意图判断</h3><p>把话转成文字，再判断是附和、停止还是新请求。这样可以利用话里的意思。识别错误也可能导致误判。</p></article>
+   <article><h3>③ 暂停与恢复</h3><p>先保留播放位置。若只是附和，就从原位置接着播，省去重新生成。等待判断会造成短暂停顿。</p></article>
+   <article><h3>④ 回复编号与超时</h3><p>取消后用编号丢弃迟到的旧音频，避免旧话突然响起。判断等太久时恢复播放，避免一直卡住。</p></article>
+  </div>
+ </details>
+ <div class="learn-measure"><strong>怎样知道哪种方式更好？</strong>
+  <p>让两种方案听同样的插话。数一数附和时误取消了几次，再比较真正打断的成功次数和等待时间。结果由试验决定。</p>
+ </div>
+ <a class="learn-link" href="#experiment">进入操作与对比实验 ↓</a>
+</section>
 <details><summary>检查模型服务连接</summary><button id="probe">检查端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p></details>
 <p id="hostHelp" hidden>在线模拟可直接体验。真实语音需要在电脑上启动已配置的本地服务，运行
 <code>python course_duplex/server.py --allow-github-pages</code>，再检查端口并选择真实语音。浏览器可能要求允许本地网络访问。</p>
-<section><div class="controls"><label>运行模式 <select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
+<section id="experiment"><h2>动手对比</h2><div class="controls"><label>运行模式 <select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
 <label>策略 <select id="strategy"><option value="direct">直接取消</option><option value="two">先暂停再判断</option></select></label>
 <label>判断超时（毫秒） <input id="timeout" type="number" value="4000" min="100" max="10000"></label></div>
 <p id="state" role="status">空闲</p><button id="start">开始会话</button><button id="end" disabled>结束会话</button>
@@ -29,5 +71,5 @@
 <div id="stats">暂无试验</div></section></div>
 <section><h2>判断过程</h2><ol id="timeline"></ol><details><summary>诊断信息与计时口径</summary>
 <p>时长使用浏览器单调时钟。暂停和取消是软件操作，实际声学停止延迟未测。服务端时间独立记录。录音不保存。</p><pre id="diagnostic"></pre></details></section>
-<script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script>
+<script src="./explainer.js"></script><script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script>
 </main></body></html>
