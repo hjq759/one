@@ -15,6 +15,7 @@
  <div class="view-navigation"><button data-view="home" aria-current="page">体验台</button><button data-view="learn">一分钟演示</button><button data-view="records">实验记录</button><button data-view="settings">连接设置</button><button id="presentToggle" class="outline" aria-pressed="false">课堂展示</button></div>
 </nav>
 <div id="view-home" data-view-panel="home">
+ <span id="home" aria-hidden="true"></span>
  <header id="top" class="experience-heading"><p class="eyebrow">说一句话，看看AI如何让话</p><h1>你插话时，AI该<span>怎么做？</span></h1><p>选策略 → 开始体验 → 在AI讲话时插话 → 看处理结果。</p><a href="#learn" class="text-link">不熟悉原理？先看一分钟演示 →</a></header>
 <div class="workbench" id="experiment">
  <section class="experiment-intro">
@@ -51,7 +52,7 @@
 </div>
 </div>
 <div id="view-learn" data-view-panel="learn" hidden>
- <div class="view-heading"><h1>一分钟，看懂两种策略</h1><p>这是预设教学动画，不是真实识别结果，也不计入实验。</p><a href="#home">回到体验台 →</a></div>
+ <div class="view-heading" id="learn"><h1>一分钟，看懂两种策略</h1><p>这是预设教学动画，不是真实识别结果，也不计入实验。</p><a href="#home">回到体验台 →</a></div>
 <section class="learn" aria-labelledby="learnTitle">
  <div class="section-heading"><div><p class="eyebrow">01 / 先看懂</p><h2 id="learnTitle">同样一句插话，两种不同走向。</h2></div><span class="badge">预设教学动画 · 非实测</span></div>
  <p class="section-intro">选一个场景，观察从“听到声音”到“作出决定”的完整过程。重点看：暂停后是否还保留继续的机会。</p>
@@ -99,7 +100,7 @@
 
 </div>
 <div id="view-records" data-view-panel="records" hidden>
- <div class="view-heading"><h1>记录一次，再比较一次</h1><p>先标注意图，再去体验台插话，回来核验并保存。原有记录和导出格式继续保留。</p><a href="#home">去体验台插话 →</a></div>
+ <div class="view-heading" id="records"><h1>记录一次，再比较一次</h1><p>先标注意图，再去体验台插话，回来核验并保存。原有记录和导出格式继续保留。</p><a href="#home">去体验台插话 →</a></div>
  <section class="experiment-records"><div class="section-heading"><div><p class="eyebrow">公平对比 / 人工核验</p><h2>一次插话，一条实验记录。</h2></div><span id="trialIndicator" class="badge">未开始试验</span></div>
   <p class="section-intro">建议流程：选场景与真实意图 → 开始会话 → 播放回答 → 开始试验并插话 → 核对结果 → 结束试验。换策略前先结束会话。</p>
   <div class="trial-layout">
@@ -123,7 +124,7 @@
  </section>
 </div>
 <div id="view-settings" data-view-panel="settings" hidden>
- <div class="view-heading"><h1>连接设置</h1><p>模拟体验不需要服务。真实语音需要本地后端和模型配置就绪。</p></div>
+ <div class="view-heading" id="settings"><h1>连接设置</h1><p>模拟体验不需要服务。真实语音需要本地后端和模型配置就绪。</p></div>
  <section class="settings-panel"><h2>运行与策略设置</h2>  <div class="setup-grid">
    <label>运行模式<select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
    <label>插话策略<select id="strategy"><option value="direct">A · 直接取消</option><option value="two">B · 先暂停再判断</option></select></label>
