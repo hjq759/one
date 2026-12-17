@@ -3,9 +3,10 @@ let sid=null,config=null,cursor=0,events=[],rows=[],trial=null,serial=0;
 let input=null,stream=null,worklet=null,output=null,playing=new Set(),next=0,rid=null,finished=false;
 let pollTimer=null,uploading=false,frames=[],sessionEpoch=0,mockUtter=null;
 const hosted=location.hostname.endsWith('.github.io');
+let pageOnlyMock=hosted;
 const localApi='http://127.0.0.1:8765';
 let transportMode='mock';
-const names={vad_onset:'检测到用户讲话',pause:'已请求暂停',resume:'恢复原回答',cancel:'取消旧回答',
+const names={session_started:'会话已开始',text:'收到回答文字',partial:'正在转写',pause_ack:'浏览器已暂停',resume_ack:'已请求恢复播放',software_stop:'已执行软件停止',dropped_frames:'上传积压，已丢弃音频帧',vad_onset:'检测到用户讲话',pause:'已请求暂停',resume:'恢复原回答',cancel:'取消旧回答',
  decision:'判断完成',decision_wait:'证据不足，继续等待',decision_timeout:'判断超时，恢复播放',transcript:'收到识别文字',
  response_start:'新回复开始',generation_finished:'生成完成',playback_finished:'播放完成',
  stale_result:'已丢弃过期结果',error:'服务错误',speech_unrecognized:'模拟模式无法识别真人语音'};
@@ -18,7 +19,7 @@ const reasons={'brief acknowledgement':'简短附和','direct stop':'明确要�
  'human vocative or reported speech':'称呼他人或转述','peer conversation or errand':'可能在与他人交谈'};
 function notice(s){$('error').textContent=s}
 async function api(path,data={}){
- if(hosted&&transportMode==='mock'&&path!=='probe')return PageMock.call(path,{session_id:sid,...data});
+ if(pageOnlyMock&&transportMode==='mock'&&path!=='probe')return PageMock.call(path,{session_id:sid,...data});
  const base=hosted?localApi:'';
  const r=await fetch(base+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,...data}),signal:AbortSignal.timeout(8000)});
  const j=await r.json();if(!r.ok)throw Error(j.error||'请求失败');return j;
@@ -32,6 +33,7 @@ function log(type,details={}){
   +(details.act?' · '+(acts[details.act]||'需要澄清'):'')
   +(details.reason?' · '+(reasons[details.reason]||(type==='decision'?'该模块提供了英文依据':details.reason)):'');
  $('timeline').append(li);while($('timeline').children.length>100)$('timeline').firstChild.remove();
+ window.dispatchEvent(new CustomEvent('voice-lab:event',{detail:e}));
 }
 function chat(label,text){let p=document.createElement('p');p.textContent=label+' · '+text;$('chat').append(p);return p}
 let replyNode=null;
@@ -64,7 +66,7 @@ function handle(e){
   window.speechSynthesis?.pause();$('state').textContent='暂停待判断';
   output?.suspend().then(()=>log('pause_ack',{response_id:pausedId})).catch(()=>notice('暂停播放失败'));
  }
- if(e.type==='resume'&&e.response_id===rid){output?.resume();window.speechSynthesis?.resume();$('state').textContent='恢复';log('resume_ack')}
+ if(e.type==='resume'&&e.response_id===rid){output?.resume().catch(()=>{});window.speechSynthesis?.resume();$('state').textContent='恢复';log('resume_ack')}
  if(e.type==='cancel'&&e.response_id===rid){stopAudio();rid=null;finished=false;$('state').textContent='已取消，监听';log('software_stop',{response_id:e.response_id});
   if(trial?.onset!=null)trial.software_stop_ms=performance.now()-trial.onset}
  if(e.type==='generation_finished'&&e.response_id===rid){
@@ -121,7 +123,8 @@ $('start').onclick=async()=>{
 };
 async function end(){
  const old=sid;sid=null;sessionEpoch++;clearTimeout(pollTimer);
- release();stopAudio();rid=null;if(output){output.close();output=null}
+ release();stopAudio();rid=null;const closingOutput=output;output=null;
+ try{if(closingOutput&&closingOutput.state!=='closed')await closingOutput.close()}catch{}
  if(old)try{await api('control',{session_id:old,action:'end'})}catch{}
  $('state').textContent='空闲';controls(false);
 }
@@ -170,8 +173,8 @@ $('probe').onclick=async()=>{
 };
 async function init(){
  if(hosted){$('hostHelp').hidden=false;$('connection').textContent='网页模拟可用 · 真实模式需连接本机服务';rows=loadRows();render();return}
- try{const r=await(await fetch('/api/status')).json();$('connection').textContent=r.real_configured?'真实服务已配置，连通性待验证':'模拟可用 · 真实服务未配置'}
- catch{$('connection').textContent='后端连接失败'}
+ try{const response=await fetch('/api/status');if(!response.ok)throw Error('No local backend');const r=await response.json();$('connection').textContent=r.real_configured?'真实服务已配置，连通性待验证':'模拟可用 · 真实服务未配置'}
+ catch{pageOnlyMock=true;$('connection').textContent='独立网页模拟可用 · 真实模式需后端'}
  rows=loadRows();render();
 }
 function loadRows(){try{return JSON.parse(localStorage.getItem('course_trials')||'[]')}catch{return []}}
@@ -223,3 +226,5 @@ $('csv').onclick=()=>download('voice-experiment.csv',Metrics.csv(rows),'text/csv
 $('clear').onclick=()=>{if(trial){notice('请先结束试验');return}if(confirm('清除本机试验记录？')){rows=[];localStorage.removeItem('course_trials');render()}};
 window.addEventListener('pagehide',()=>{if(sid&&!(hosted&&transportMode==='mock'))navigator.sendBeacon((hosted?localApi:'')+'/api/end',JSON.stringify({session_id:sid}));release();stopAudio()});
 controls(false);init();
+
+
