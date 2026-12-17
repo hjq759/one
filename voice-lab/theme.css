@@ -67,3 +67,68 @@ code,pre{background:#edf0fc}
 .learn-takeaway{background:linear-gradient(110deg,#e8edff,#f0eafa)}
 .learn-takeaway p{color:#485579}
 
+/* Dark classroom theme: solid bright lettering, no overlays over content. */
+:root{color-scheme:dark;--paper:#08090f;--card:#11121e;--ink:#c5b5ff;--muted:#afa8d3;--green:#a9b4ff;--green-light:#202039;--orange:#c69aff;--line:#34304e}
+body{background:#08090f;color:var(--ink)}
+a,summary{color:#aebaff}
+.hero h1{color:#b3bfff}.hero h1 span{color:#c4a4ff}
+.eyebrow,.learn-tag,.brand,.text-link{color:#b5b5ff}
+button,.button{background:linear-gradient(110deg,#384a9e,#67419a);color:#e4d9ff;border-color:#8375bd}
+button:hover:not(:disabled),.button:hover{background:#51408c}
+.outline{background:#171626;color:#b8bdff;border-color:#625784}
+.outline:hover:not(:disabled){background:#29223f}
+.ghost{background:transparent;color:#b8abd9;border-color:transparent}
+.ghost:hover:not(:disabled){background:#221c34}.danger{color:#e1adfa}
+input,select{background:#10101b;color:#c5b5ff;border-color:#625784}
+input::placeholder{color:#a99bc5;opacity:1}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline-color:#c49cff}
+code,pre{background:#1d192e;color:#bdb3ef}
+.brand-mark{background:linear-gradient(135deg,#364993,#684094);color:#dfceff}
+.hero-diagram{background:linear-gradient(135deg,#151a36,#22162f);color:#c7bcff;border:1px solid #504168;box-shadow:0 18px 48px #0005}
+.diagram-label,.bubble small{color:#b5b7ee}
+.ai-bubble{background:#24233e;border-color:#4b4266}
+.mini-wave{color:#a9b8ff}
+.user-bubble{background:#30213f;color:#d7b5ff}
+.user-bubble small{color:#c7a3ec}
+.diagram-pause>span{background:#2f2c50;color:#b9bdff}
+.diagram-pause small,.diagram-branches span,.hero-diagram>p{color:#b4a9d6}
+.diagram-branches>div{background:#191627;border-color:#514261}
+.mechanism-grid article{border-color:#66528c}.step-number{color:#b0a2d7}
+.step-caption{color:#b3bdff;background:#23213d}
+.contrast-note{background:linear-gradient(110deg,#1b2039,#261a36)}
+.experiment-intro,.conversation-panel,.process-panel,.experiment-records,.learn{background:#11121e;border-color:#34304e;box-shadow:none}
+.badge{color:#b8abdc;border-color:#4a405f}
+#connection,#state{background:#242039;color:#b9baff}
+.mode-guide{border-color:#7661a3}#error{color:#e4adff}
+#chat>p{background:#211d34;color:#c6b6f2}
+.chat-empty>span{color:#a59add}
+#mockPanel{background:#1c182b;border-color:#605079}
+.process-rail>span{background:#201d31;color:#b2a6cf}
+.process-rail .active{background:#4b3b79;color:#e1cdff}
+.process-rail .done{background:#232943;color:#b6c1ff}
+.process-rail .skipped{background:#2c2039;color:#c6a8e3}
+.live-decision{background:#1c2036;border-color:#8e9de0}
+.live-decision[data-kind=cancel]{background:#281c36;border-color:#bf90ec}
+#timeline li{border-color:#302a43}#timeline li:before{background:#ad96e0}
+.trial-step{background:#1b182a}.trial-step h3 span{background:#302643;color:#cbb1ff}
+#stats article{background:#171522;border-color:#403652}
+.learn-controls{background:#1b192c}
+.learn-steps span{color:#aea4cc;border-color:#39324e}
+.learn-steps .current{color:#c2beff;border-color:#a19aee}
+.learn-steps .done{color:#aab7f1;border-color:#6a72b1}
+.learn-card{background:#171523}.direct-card{background:#1c1628;border-top-color:#c49aff}
+.two-card{background:#151a2b;border-top-color:#9cacff}
+.strategy-letter{background:#2c3153;color:#b9c3ff}
+.direct-card .strategy-letter{background:#38254a;color:#d1afff}
+.learn-visual{background:#242a46}.direct-card .learn-visual{background:#30223e}
+.learn-avatar{background:#3d4a88;color:#d3d5ff}
+.learn-wave i{background:#a0b0ff}.direct-card .learn-wave i{background:#c09aef}
+.learn-card[data-phase=pause] .learn-wave i,.learn-card[data-phase=listen] .learn-wave i,.learn-card[data-phase=cancel] .learn-wave i{background:#a293ba}
+.learn-card[data-phase=cancel] .learn-avatar{background:#61417f;color:#e1baff}
+.learn-card[data-phase=pause] .learn-avatar{background:#4e406c;color:#d3b9ff}
+.strategy-path span{background:#292b48;color:#b9c1ff}
+.direct-card .strategy-path span{background:#34233f;color:#d0adf2}
+.strategy-path b{color:#b09acb}
+.learn-takeaway{background:linear-gradient(110deg,#20223d,#2a1d3a)}
+.learn-takeaway p{color:#bfb3e8}
+

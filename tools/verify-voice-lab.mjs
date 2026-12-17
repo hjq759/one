@@ -37,7 +37,7 @@ try{
  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await cdp('Page.navigate',{url:'http://127.0.0.1:8841/'});
  try{await wait('typeof PageMock!=="undefined" && typeof pageOnlyMock!=="undefined" && pageOnlyMock')}catch(e){console.log(await evaluate('({url:location.href,body:document.body.innerText.slice(0,1000),pageMock:typeof PageMock,mock:typeof pageOnlyMock})'));console.log(errors);throw e}
- await evaluate('window.speechSynthesis.speak=()=>{}'); // Keep mock response active; no audible test output.
+ await evaluate('localStorage.removeItem("course_trials");rows=[];render();window.speechSynthesis.speak=()=>{}'); // Isolated test profile only; keep mock response active without audible output.
  assert.equal(await evaluate('document.querySelectorAll("[id]").length===new Set([...document.querySelectorAll("[id]")].map(x=>x.id)).size'),true,'unique IDs');
  const originalIds=["connection","learnTitle","learnScenario","learnPlay","learnNext","learnReset","learnSteps","learnAState","learnADesc","learnBState","learnBDesc","learnWhyTitle","learnWhy","evidenceTitle","probe","probeResult","hostHelp","experiment","mode","strategy","timeout","state","start","end","mic","micStatus","error","chat","text","send","demo","manualPause","manualResume","manualCancel","mockPanel","script","inject","scenario","truth","source","order","next","trial","outcome","correct","note","finish","json","csv","clear","stats","timeline","diagnostic"];
  assert.equal(await evaluate(JSON.stringify(originalIds)+'.every(id=>document.getElementById(id))'),true,'preserve original IDs');
@@ -75,5 +75,4 @@ try{
  assert.deepEqual(errors,[],'no uncaught browser errors');
  console.log(JSON.stringify({passed:['Original control IDs retained','Four-step teaching and recognition failure example','Classroom mode and Escape','Two-stage acknowledgement resumes','Two-stage request cancels','Direct strategy cancels without pause','Trial saving and grouped results','Real mode hides mock text controls','Mobile viewport without horizontal overflow','No uncaught browser errors'],screenshots:shots},null,2));
 }finally{if(ws){try{ws.send(JSON.stringify({id:99999,method:'Browser.close'}))}catch{}ws.close()}browser.kill();server.close()}
-
 
