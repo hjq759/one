@@ -5,31 +5,54 @@
 <meta name="theme-color" content="#08090f">
 <title>会听，也会让话 · 语音交互实验室</title>
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./explainer.css"><link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="./experience.css">
 </head>
 <body>
 <a class="skip-link" href="#experiment">跳到交互实验</a>
 <main>
-<nav class="topbar" aria-label="页面导航">
- <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">≋</span><span>会听，也会让话<small>语音交互实验室</small></span></a>
- <div class="nav-actions"><a href="#learnTitle">原理演示</a><a href="#experiment">动手实验</a><button id="presentToggle" class="outline" aria-pressed="false">课堂展示</button></div>
+<nav class="topbar" aria-label="主要功能">
+ <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">≋</span><span>会听，也会让话<small>语音交互体验台</small></span></a>
+ <div class="view-navigation"><button data-view="home" aria-current="page">体验台</button><button data-view="learn">一分钟演示</button><button data-view="records">实验记录</button><button data-view="settings">连接设置</button><button id="presentToggle" class="outline" aria-pressed="false">课堂展示</button></div>
 </nav>
-<header id="top" class="hero">
- <div class="hero-copy"><p class="eyebrow">人工智能概论 / FULL-DUPLEX VOICE LAB</p>
- <h1>好的对话，<br>也懂得<span>让你说。</span></h1>
- <p class="hero-lead">一句“嗯，对”是附和，一句“等一下”可能是新请求。<br class="desktop-break">AI听到人声后，应该直接结束，还是先让出说话空间？</p>
- <div class="hero-actions"><a class="button" href="#learnTitle">看懂两种策略 <span aria-hidden="true">↗</span></a><a class="text-link" href="#experiment">开始对比实验 →</a></div>
- <p class="hero-foot">同一起声条件 · 两种处理策略 · 用实验判断收益与代价</p>
- </div>
- <div class="hero-diagram" aria-label="先暂停，再确认插话的处理流程">
-  <div class="diagram-label"><span class="status-dot"></span> 一次更有分寸的让话</div>
-  <div class="bubble ai-bubble"><small>AI 正在解释</small>“语音识别首先会将声音……”<span class="mini-wave" aria-hidden="true">▂ ▆ ▃ █ ▄ ▆ ▂</span></div>
-  <div class="bubble user-bubble"><small>你插话</small>“嗯，对，你继续。”</div>
-  <div class="diagram-pause"><span>Ⅱ</span><div><strong>先暂停，保留播放位置</strong><small>有人说话 ≠ 想结束当前回答</small></div></div>
-  <div class="diagram-branches"><div><span>判断为附和</span><strong>↳ 恢复原回答</strong></div><div><span>判断为新请求</span><strong>↳ 取消并处理新问题</strong></div></div>
-  <p>暂停是可恢复的。取消，才是结束旧任务。</p>
- </div>
-</header>
+<div id="view-home" data-view-panel="home">
+ <span id="home" aria-hidden="true"></span>
+ <header id="top" class="experience-heading"><p class="eyebrow">说一句话，看看AI如何让话</p><h1>你插话时，AI该<span>怎么做？</span></h1><p>选策略 → 开始体验 → 在AI讲话时插话 → 看处理结果。</p><a href="#learn" class="text-link">不熟悉原理？先看一分钟演示 →</a></header>
+<div class="workbench" id="experiment">
+ <section class="experiment-intro">
+  <div class="section-heading"><h2>① 选择插话策略</h2><span id="connection" role="status">模拟可用 · 真实服务待检查</span></div>
+  <div class="mode-switch" aria-label="体验方式"><button data-mode="mock" aria-pressed="true">模拟体验</button><button data-mode="real" aria-pressed="false">真实语音</button></div>
+  <div class="strategy-picker" aria-label="选择插话策略">
+   <button data-strategy="direct" aria-pressed="true"><span class="choice-letter">A</span><strong>听到人声，就结束</strong><span>立即取消旧回答，不再继续。</span></button>
+   <button data-strategy="two" aria-pressed="false"><span class="choice-letter">B</span><strong>先暂停，再判断</strong><span>只是附和就继续；新请求才取消。</span></button>
+  </div>
+  <p id="strategyHint" class="muted">先体验A，再换成B说同样的话，比较处理结果。</p>
+  <h2 class="action-heading">② 让AI开口，再试着插话</h2>
+  <p id="readyStatus" role="status">模拟体验可直接使用，不需要连接模型。</p>
+  <div class="session-toolbar"><button id="start">开始模拟体验</button><button id="end" class="outline" disabled>结束会话</button><button id="mic" class="outline" disabled>启用麦克风</button><small id="micStatus">麦克风关闭</small></div>
+  <p id="modeGuide" class="mode-guide"></p><p id="error" role="alert"></p>
 
+ </section>
+ <div class="grid">
+  <section class="conversation-panel"><div class="panel-title"><h2>对话内容</h2><span class="badge">当前会话</span></div>
+   <p id="state" role="status" aria-live="polite">空闲</p>
+   <div id="chat" aria-live="polite"><div class="chat-empty"><span aria-hidden="true">≋</span><p>点击上方按钮，开始体验。</p><small>模拟会自动播放示例，真实语音会请求麦克风权限。</small></div></div>
+   <details class="debug-tools"><summary>文字输入与播放调试</summary><div class="mock-only"><label class="full-label">调试文字<input id="text" placeholder="模拟模式可输入文字"></label><button id="send">发送</button><button id="demo" class="outline">播放示例回答</button></div>
+   </details><div id="mockPanel"><h3>在AI讲话时，试着插话</h3><div class="sample-buttons"><button data-sample="0" disabled>“嗯，对”<small>我只是附和</small></button><button data-sample="1" disabled>“停一下，用一句话说”<small>我想改变回答</small></button><button data-sample="2" disabled>“解释一下共振峰”<small>我有新问题</small></button></div><div class="inline-controls" hidden><select id="script" aria-label="模拟插话内容"><option>嗯，对</option><option>停一下，用一句话说。</option><option>先别讲这个，解释一下共振峰。</option></select><button id="inject">发送模拟插话</button></div><p class="muted">预设文字与浏览器朗读，用于检查流程；不代表真实识别效果。</p></div>
+   <details><summary>手动播放控制 · 仅用于试验外调试</summary><button id="manualPause" class="outline">暂停</button><button id="manualResume" class="outline">恢复</button><button id="manualCancel" class="outline">取消</button></details>
+  </section>
+  <section class="process-panel"><div class="panel-title"><h2>③ 看它如何处理</h2><span class="live-label"><span class="status-dot"></span>事件驱动</span></div>
+   <div class="process-rail" id="liveFlow" aria-label="最近一次插话的处理进度">
+    <span data-event-step="onset"><b>1</b>检测起声</span><span data-event-step="pause"><b>2</b>暂停让话</span><span data-event-step="decision"><b>3</b>确认意图</span><span data-event-step="result"><b>4</b>恢复 / 取消</span>
+   </div>
+   <div id="liveDecision" class="live-decision" role="status" aria-live="polite"><strong>等待一次插话</strong><p>开始体验后，这里会显示暂停、判断和恢复或取消的结果。</p></div>
+   <details class="event-details"><summary>查看完整事件时间线</summary><div class="timeline-heading"><h3>事件时间线</h3><span>浏览器接收事件时间</span></div><ol id="timeline"></ol></details>
+   <details><summary>诊断信息与计时口径</summary><p>时长使用浏览器单调时钟。暂停和取消是软件操作，实际声学停止延迟未测。服务端时间独立记录。录音不保存。每个事件的时间为页面运行后的时间，不是本次试验耗时。</p><pre id="diagnostic"></pre></details>
+  </section>
+ </div>
+</div>
+</div>
+<div id="view-learn" data-view-panel="learn" hidden>
+ <div class="view-heading" id="learn"><h1>一分钟，看懂两种策略</h1><p>这是预设教学动画，不是真实识别结果，也不计入实验。</p><a href="#home">回到体验台 →</a></div>
 <section class="learn" aria-labelledby="learnTitle">
  <div class="section-heading"><div><p class="eyebrow">01 / 先看懂</p><h2 id="learnTitle">同样一句插话，两种不同走向。</h2></div><span class="badge">预设教学动画 · 非实测</span></div>
  <p class="section-intro">选一个场景，观察从“听到声音”到“作出决定”的完整过程。重点看：暂停后是否还保留继续的机会。</p>
@@ -75,39 +98,9 @@
  </details>
 </section>
 
-<div class="workbench" id="experiment">
- <section class="experiment-intro">
-  <div class="section-heading"><div><p class="eyebrow">03 / 动手验证</p><h2>让结果回答：哪种策略更合适？</h2></div><span id="connection" role="status">检查服务配置</span></div>
-  <p class="section-intro">保持相同的起声条件与模型设置，只切换插话策略。分别测试附和、明确停止和新问题，记录正确性与等待。</p>
-  <div class="setup-grid">
-   <label>运行模式<select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
-   <label>插话策略<select id="strategy"><option value="direct">A · 直接取消</option><option value="two">B · 先暂停再判断</option></select></label>
-   <label>判断超时 / 毫秒<input id="timeout" type="number" value="4000" min="100" max="10000"></label>
-  </div>
-  <div class="session-toolbar"><button id="start">开始会话</button><button id="end" class="outline" disabled>结束会话</button><button id="mic" class="outline" disabled>启用麦克风</button><small id="micStatus">麦克风关闭</small></div>
-  <p id="modeGuide" class="mode-guide"></p><p id="error" role="alert"></p>
-  <details class="service-settings"><summary>真实服务连接与启动说明</summary>
-   <p id="hostHelp" hidden>博客页面可直接体验模拟。真实语音需在本机启动已配置后端：<code>python course_duplex/server.py --allow-github-pages</code>。地址为 <code>http://127.0.0.1:8765</code>，浏览器可能要求允许本地网络访问。</p>
-   <button id="probe" class="outline">检查服务端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p>
-  </details>
- </section>
- <div class="grid">
-  <section class="conversation-panel"><div class="panel-title"><h2>语音对话</h2><span class="badge">先开始会话，再输入</span></div>
-   <p id="state" role="status" aria-live="polite">空闲</p>
-   <div id="chat" aria-live="polite"><div class="chat-empty"><span aria-hidden="true">≋</span><p>从一个问题开始。</p><small>模拟模式可点击下方示例，真实模式请启用麦克风。</small></div></div>
-   <div class="mock-only"><label class="full-label">调试文字<input id="text" placeholder="模拟模式可输入文字"></label><button id="send">发送</button><button id="demo" class="outline">播放示例回答</button></div>
-   <div id="mockPanel"><h3>在AI讲话时，试着插话</h3><div class="inline-controls"><select id="script" aria-label="模拟插话内容"><option>嗯，对</option><option>停一下，用一句话说。</option><option>先别讲这个，解释一下共振峰。</option></select><button id="inject">发送模拟插话</button></div><p class="muted">预设文字与浏览器朗读，用于检查流程；不代表真实识别效果。</p></div>
-   <details><summary>手动播放控制 · 仅用于试验外调试</summary><button id="manualPause" class="outline">暂停</button><button id="manualResume" class="outline">恢复</button><button id="manualCancel" class="outline">取消</button></details>
-  </section>
-  <section class="process-panel"><div class="panel-title"><h2>实时判断过程</h2><span class="live-label"><span class="status-dot"></span>事件驱动</span></div>
-   <div class="process-rail" id="liveFlow" aria-label="最近一次插话的处理进度">
-    <span data-event-step="onset"><b>1</b>检测起声</span><span data-event-step="pause"><b>2</b>暂停让话</span><span data-event-step="decision"><b>3</b>确认意图</span><span data-event-step="result"><b>4</b>恢复 / 取消</span>
-   </div>
-   <div id="liveDecision" class="live-decision" role="status" aria-live="polite"><strong>等待一次插话</strong><p>这里显示实际事件，和上方预设教学动画分开。</p></div>
-   <div class="timeline-heading"><h3>事件时间线</h3><span>浏览器接收事件时间</span></div><ol id="timeline"></ol>
-   <details><summary>诊断信息与计时口径</summary><p>时长使用浏览器单调时钟。暂停和取消是软件操作，实际声学停止延迟未测。服务端时间独立记录。录音不保存。每个事件的时间为页面运行后的时间，不是本次试验耗时。</p><pre id="diagnostic"></pre></details>
-  </section>
- </div>
+</div>
+<div id="view-records" data-view-panel="records" hidden>
+ <div class="view-heading" id="records"><h1>记录一次，再比较一次</h1><p>先标注意图，再去体验台插话，回来核验并保存。原有记录和导出格式继续保留。</p><a href="#home">去体验台插话 →</a></div>
  <section class="experiment-records"><div class="section-heading"><div><p class="eyebrow">公平对比 / 人工核验</p><h2>一次插话，一条实验记录。</h2></div><span id="trialIndicator" class="badge">未开始试验</span></div>
   <p class="section-intro">建议流程：选场景与真实意图 → 开始会话 → 播放回答 → 开始试验并插话 → 核对结果 → 结束试验。换策略前先结束会话。</p>
   <div class="trial-layout">
@@ -130,9 +123,20 @@
   <details><summary>如何理解指标？</summary><p>误取消率：无需取消却被取消的次数 ÷ 已核验的无需取消试验数。打断成功率：成功取消且正确处理的次数 ÷ 已核验的需取消试验数。未测及不确定的试验单独显示。停止延迟从收到起声事件开始计算，到执行软件停止为止，不能等同于扬声器真实停止时间。两阶段策略可能先暂停、后取消，两者时间应分别理解。</p></details>
  </section>
 </div>
-<footer><a class="brand-footer" href="#top">会听，也会让话</a><span>让机制看得见，让结论有依据。</span><a href="../">返回博客 ↗</a></footer>
+<div id="view-settings" data-view-panel="settings" hidden>
+ <div class="view-heading" id="settings"><h1>连接设置</h1><p>模拟体验不需要服务。真实语音需要本地后端和模型配置就绪。</p></div>
+ <section class="settings-panel"><h2>运行与策略设置</h2>  <div class="setup-grid">
+   <label>运行模式<select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
+   <label>插话策略<select id="strategy"><option value="direct">A · 直接取消</option><option value="two">B · 先暂停再判断</option></select></label>
+   <label>判断超时 / 毫秒<input id="timeout" type="number" value="4000" min="100" max="10000"></label>
+  </div>
+<button id="checkReal" class="outline">检查真实语音是否就绪</button><p id="serviceReadiness" role="status">尚未检查。配置完整不代表模型推理成功。</p>  <details class="service-settings" open><summary>真实服务连接与启动说明</summary>
+   <p id="hostHelp" hidden>博客页面可直接体验模拟。真实语音需在本机启动已配置后端：<code>python course_duplex/server.py --allow-github-pages</code>。地址为 <code>http://127.0.0.1:8765</code>，浏览器可能要求允许本地网络访问。</p>
+   <button id="probe" class="outline">检查服务端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p>
+  </details></section>
+</div>
+<footer><a class="brand-footer" href="#home">会听，也会让话</a><span>先体验，再理解，最后比较。</span><a href="../">返回博客 ↗</a></footer>
 </main>
-<script src="./explainer.js"></script><script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script><script src="./presentation.js"></script>
+<script src="./explainer.js"></script><script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script><script src="./presentation.js"></script><script src="./experience.js"></script>
 </body></html>
-
 

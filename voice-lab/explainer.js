@@ -62,7 +62,7 @@
  $('learnReset').onclick=()=>{stop();step=0;render();stop()};
  $('learnScenario').onchange=()=>{stop();step=0;render();stop()};
  render();
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  $('learnPlay').click();
- }
+ // Start only on request: the teaching view is separate from the experience.
 })();
+
+
