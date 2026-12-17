@@ -1,96 +1,138 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>会听，也会让话</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./explainer.css"></head>
-<body><main>
-<header><div><small>人工智能概论 · 语音交互实验</small><h1>会听，也会让话</h1><p>比较直接取消与先暂停再判断的语音交互。</p></div><span id="connection">检查服务配置</span></header>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090f">
+<title>会听，也会让话 · 语音交互实验室</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./explainer.css"><link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<a class="skip-link" href="#experiment">跳到交互实验</a>
+<main>
+<nav class="topbar" aria-label="页面导航">
+ <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">≋</span><span>会听，也会让话<small>语音交互实验室</small></span></a>
+ <div class="nav-actions"><a href="#learnTitle">原理演示</a><a href="#experiment">动手实验</a><button id="presentToggle" class="outline" aria-pressed="false">课堂展示</button></div>
+</nav>
+<header id="top" class="hero">
+ <div class="hero-copy"><p class="eyebrow">人工智能概论 / FULL-DUPLEX VOICE LAB</p>
+ <h1>好的对话，<br>也懂得<span>让你说。</span></h1>
+ <p class="hero-lead">一句“嗯，对”是附和，一句“等一下”可能是新请求。<br class="desktop-break">AI听到人声后，应该直接结束，还是先让出说话空间？</p>
+ <div class="hero-actions"><a class="button" href="#learnTitle">看懂两种策略 <span aria-hidden="true">↗</span></a><a class="text-link" href="#experiment">开始对比实验 →</a></div>
+ <p class="hero-foot">同一起声条件 · 两种处理策略 · 用实验判断收益与代价</p>
+ </div>
+ <div class="hero-diagram" aria-label="先暂停，再确认插话的处理流程">
+  <div class="diagram-label"><span class="status-dot"></span> 一次更有分寸的让话</div>
+  <div class="bubble ai-bubble"><small>AI 正在解释</small>“语音识别首先会将声音……”<span class="mini-wave" aria-hidden="true">▂ ▆ ▃ █ ▄ ▆ ▂</span></div>
+  <div class="bubble user-bubble"><small>你插话</small>“嗯，对，你继续。”</div>
+  <div class="diagram-pause"><span>Ⅱ</span><div><strong>先暂停，保留播放位置</strong><small>有人说话 ≠ 想结束当前回答</small></div></div>
+  <div class="diagram-branches"><div><span>判断为附和</span><strong>↳ 恢复原回答</strong></div><div><span>判断为新请求</span><strong>↳ 取消并处理新问题</strong></div></div>
+  <p>暂停是可恢复的。取消，才是结束旧任务。</p>
+ </div>
+</header>
+
 <section class="learn" aria-labelledby="learnTitle">
- <div class="learn-kicker">零基础互动课堂 · 约 1 分钟</div>
- <h2 id="learnTitle">你说“嗯”，机器人就该闭嘴吗？</h2>
- <p>想象 AI 正在讲声音的故事。你可能只是表示听懂了，也可能想换个问题。选一个场景，看两种处理方式逐步发生什么。</p>
+ <div class="section-heading"><div><p class="eyebrow">01 / 先看懂</p><h2 id="learnTitle">同样一句插话，两种不同走向。</h2></div><span class="badge">预设教学动画 · 非实测</span></div>
+ <p class="section-intro">选一个场景，观察从“听到声音”到“作出决定”的完整过程。重点看：暂停后是否还保留继续的机会。</p>
  <div class="learn-controls">
-  <label>选择插话场景
-   <select id="learnScenario">
-    <option value="ack">附和 · 嗯，对，你继续</option>
-    <option value="request">新问题 · 先别讲这个，解释一下共振峰</option>
-    <option value="stop">明确停止 · 停一下</option>
-    <option value="misread">识别出错 · 新请求被听成附和</option>
-   </select>
-  </label>
-  <button id="learnPlay">播放过程</button><button id="learnNext">下一步</button><button id="learnReset">重来</button>
+  <label for="learnScenario">插话场景</label>
+  <select id="learnScenario"><option value="ack">附和 · 嗯，对，你继续</option><option value="request">新问题 · 解释一下共振峰</option><option value="stop">明确停止 · 停一下</option><option value="misread">识别错误 · 新请求被听成附和</option></select>
+  <div class="play-controls"><button id="learnPlay">播放过程</button><button id="learnNext" class="outline">下一步 →</button><button id="learnReset" class="ghost">重来</button></div>
  </div>
  <div id="learnSteps" class="learn-steps" aria-label="演示进度"></div>
  <div class="learn-pair">
   <article class="learn-card direct-card">
-   <div class="learn-tag">方案 A · 基础做法</div><h3>听到声音就取消</h3>
-   <div class="learn-visual"><span class="learn-avatar">AI</span><div class="learn-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-   <strong id="learnAState"></strong><p id="learnADesc"></p>
+   <div class="card-heading"><span class="strategy-letter">A</span><div><div class="learn-tag">基础策略</div><h3>听到声音，就取消</h3></div><span class="card-chip">直接结束</span></div>
+   <div class="learn-visual"><span class="learn-avatar">AI</span><div class="learn-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-caption">当前回答</span></div>
+   <div class="card-result" aria-live="polite"><strong id="learnAState"></strong><p id="learnADesc"></p></div>
+   <div class="strategy-path"><span>检测人声</span><b>→</b><span>取消旧回答</span></div>
+   <p class="card-tradeoff">少一次判断等待，但可能把附和也当成打断。</p>
   </article>
   <article class="learn-card two-card">
-   <div class="learn-tag">方案 B · 本项目做法</div><h3>先暂停，再判断</h3>
-   <div class="learn-visual"><span class="learn-avatar">AI</span><div class="learn-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-   <strong id="learnBState"></strong><p id="learnBDesc"></p>
+   <div class="card-heading"><span class="strategy-letter">B</span><div><div class="learn-tag">两阶段策略</div><h3>先暂停，再确认</h3></div><span class="card-chip">保留继续机会</span></div>
+   <div class="learn-visual"><span class="learn-avatar">AI</span><div class="learn-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="visual-caption">当前回答</span></div>
+   <div class="card-result" aria-live="polite"><strong id="learnBState"></strong><p id="learnBDesc"></p></div>
+   <div class="strategy-path"><span>检测人声</span><b>→</b><span>暂停</span><b>→</b><span>确认意图</span></div>
+   <p class="card-tradeoff">附和则恢复，新请求则取消；代价是暂停与判断耗时。</p>
   </article>
  </div>
- <div class="learn-takeaway" aria-live="polite"><strong id="learnWhyTitle"></strong><p id="learnWhy"></p></div>
- <p class="learn-note">这是教学情景动画，展示预设的可能流程。真实判断可能出错，效果需要通过试验测量。</p>
- <details class="learn-tech" open><summary>这些技术为什么有用？</summary>
-  <div class="tech-grid">
-   <article><h3>① 起声检测</h3><p>像一个声音提醒器，发现有人开始讲话。它能尽快触发处理，通常无法单凭声音判断对方是否要抢话。</p></article>
-   <article><h3>② 语音转文字与意图判断</h3><p>把话转成文字，再判断是附和、停止还是新请求。这样可以利用话里的意思。识别错误也可能导致误判。</p></article>
-   <article><h3>③ 暂停与恢复</h3><p>先保留播放位置。若只是附和，就从原位置接着播，省去重新生成。等待判断会造成短暂停顿。</p></article>
-   <article><h3>④ 回复编号与超时</h3><p>取消后用编号丢弃迟到的旧音频，避免旧话突然响起。判断等太久时恢复播放，避免一直卡住。</p></article>
+ <div class="learn-takeaway" aria-live="polite"><span class="takeaway-symbol" aria-hidden="true">↳</span><div><strong id="learnWhyTitle"></strong><p id="learnWhy"></p></div></div>
+ <p class="learn-note">上方流程按预设情景播放，不调用识别模型，也不写入实验记录。真实识别与判断都可能出错。</p>
+</section>
+
+<section class="mechanism" aria-labelledby="mechanismTitle">
+ <div class="section-heading"><div><p class="eyebrow">02 / 拆开看</p><h2 id="mechanismTitle">听见声音，不等于听懂意图。</h2></div></div>
+ <div class="mechanism-grid">
+  <article><span class="step-number">01</span><h3>发现有人开口</h3><p>VAD负责检测起声，回答“有人在讲话吗”，此时还不知道对方想做什么。</p><span class="step-caption">输入：声音</span></article>
+  <article><span class="step-number">02</span><h3>先让出说话空间</h3><p>B策略先暂停，保留播放位置。等判断结果回来，还可以接着说。</p><span class="step-caption">动作：可恢复的暂停</span></article>
+  <article><span class="step-number">03</span><h3>确认这句话的意图</h3><p>利用识别文字与现有判断模块，区分附和、停止或新请求。现版页面说明采用文本规则，并非新训练的模型。</p><span class="step-caption">判断：附和 / 请求 / 不确定</span></article>
+  <article><span class="step-number">04</span><h3>恢复，或者真正取消</h3><p>附和则继续原回答；新请求则结束旧任务。判断超时按当前策略回退，避免一直暂停。</p><span class="step-caption">结果：恢复 / 取消</span></article>
+ </div>
+ <div class="contrast-note"><strong>一句话讲给老师听</strong><p>把“先让用户说话”和“是否放弃旧回答”分开决定，再测量它能减少多少误取消、增加多少等待。</p></div>
+ <details class="learn-tech"><summary id="evidenceTitle">创新边界与已有研究</summary>
+  <p>暂停、恢复与插话识别已有研究和产品实践。本网站的工作是将两种策略放进可观察、可比较的网页中，不宣称原创算法或已经取得准确率提升。</p>
+  <p>当前采用固定判断超时，尚未实现证据质量驱动的动态等待。识别错误可能让真正的请求被当作附和，即使判断正确，附和也可能造成短暂停顿。</p>
+  <ul><li><a href="https://aclanthology.org/W13-4063/" target="_blank" rel="noopener">Selfridge 等 · SIGDIAL 2013 · Continuously Predicting and Processing Barge-in</a>：利用增量识别稳定性与自适应阈值处理插话，与本网站文本规则方案有所不同。</li><li><a href="https://docs.livekit.io/agents/logic/turns/adaptive-interruption-handling/" target="_blank" rel="noopener">LiveKit 自适应插话文档</a>：已有产品能力的参考。</li></ul>
+ </details>
+</section>
+
+<div class="workbench" id="experiment">
+ <section class="experiment-intro">
+  <div class="section-heading"><div><p class="eyebrow">03 / 动手验证</p><h2>让结果回答：哪种策略更合适？</h2></div><span id="connection" role="status">检查服务配置</span></div>
+  <p class="section-intro">保持相同的起声条件与模型设置，只切换插话策略。分别测试附和、明确停止和新问题，记录正确性与等待。</p>
+  <div class="setup-grid">
+   <label>运行模式<select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
+   <label>插话策略<select id="strategy"><option value="direct">A · 直接取消</option><option value="two">B · 先暂停再判断</option></select></label>
+   <label>判断超时 / 毫秒<input id="timeout" type="number" value="4000" min="100" max="10000"></label>
   </div>
- </details>
- <div class="learn-measure"><strong>怎样知道哪种方式更好？</strong>
-  <p>让两种方案听同样的插话。数一数附和时误取消了几次，再比较真正打断的成功次数和等待时间。结果由试验决定。</p>
+  <div class="session-toolbar"><button id="start">开始会话</button><button id="end" class="outline" disabled>结束会话</button><button id="mic" class="outline" disabled>启用麦克风</button><small id="micStatus">麦克风关闭</small></div>
+  <p id="modeGuide" class="mode-guide"></p><p id="error" role="alert"></p>
+  <details class="service-settings"><summary>真实服务连接与启动说明</summary>
+   <p id="hostHelp" hidden>博客页面可直接体验模拟。真实语音需在本机启动已配置后端：<code>python course_duplex/server.py --allow-github-pages</code>。地址为 <code>http://127.0.0.1:8765</code>，浏览器可能要求允许本地网络访问。</p>
+   <button id="probe" class="outline">检查服务端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p>
+  </details>
+ </section>
+ <div class="grid">
+  <section class="conversation-panel"><div class="panel-title"><h2>语音对话</h2><span class="badge">先开始会话，再输入</span></div>
+   <p id="state" role="status" aria-live="polite">空闲</p>
+   <div id="chat" aria-live="polite"><div class="chat-empty"><span aria-hidden="true">≋</span><p>从一个问题开始。</p><small>模拟模式可点击下方示例，真实模式请启用麦克风。</small></div></div>
+   <div class="mock-only"><label class="full-label">调试文字<input id="text" placeholder="模拟模式可输入文字"></label><button id="send">发送</button><button id="demo" class="outline">播放示例回答</button></div>
+   <div id="mockPanel"><h3>在AI讲话时，试着插话</h3><div class="inline-controls"><select id="script" aria-label="模拟插话内容"><option>嗯，对</option><option>停一下，用一句话说。</option><option>先别讲这个，解释一下共振峰。</option></select><button id="inject">发送模拟插话</button></div><p class="muted">预设文字与浏览器朗读，用于检查流程；不代表真实识别效果。</p></div>
+   <details><summary>手动播放控制 · 仅用于试验外调试</summary><button id="manualPause" class="outline">暂停</button><button id="manualResume" class="outline">恢复</button><button id="manualCancel" class="outline">取消</button></details>
+  </section>
+  <section class="process-panel"><div class="panel-title"><h2>实时判断过程</h2><span class="live-label"><span class="status-dot"></span>事件驱动</span></div>
+   <div class="process-rail" id="liveFlow" aria-label="最近一次插话的处理进度">
+    <span data-event-step="onset"><b>1</b>检测起声</span><span data-event-step="pause"><b>2</b>暂停让话</span><span data-event-step="decision"><b>3</b>确认意图</span><span data-event-step="result"><b>4</b>恢复 / 取消</span>
+   </div>
+   <div id="liveDecision" class="live-decision" role="status" aria-live="polite"><strong>等待一次插话</strong><p>这里显示实际事件，和上方预设教学动画分开。</p></div>
+   <div class="timeline-heading"><h3>事件时间线</h3><span>浏览器接收事件时间</span></div><ol id="timeline"></ol>
+   <details><summary>诊断信息与计时口径</summary><p>时长使用浏览器单调时钟。暂停和取消是软件操作，实际声学停止延迟未测。服务端时间独立记录。录音不保存。每个事件的时间为页面运行后的时间，不是本次试验耗时。</p><pre id="diagnostic"></pre></details>
+  </section>
  </div>
- <a class="learn-link" href="#experiment">进入操作与对比实验 ↓</a>
-</section>
-<section class="learn evidence" aria-labelledby="evidenceTitle">
- <div class="learn-kicker">技术判断 · 证据与边界</div>
- <h2 id="evidenceTitle">这算创新吗？为什么可能有用？</h2>
- <p><strong>目前不能认定为原创算法。</strong> 识别插话、暂停和恢复已有研究与产品实践。这个网站展示的是一种可比较的实现，效果仍需实测。</p>
- <div class="tech-grid">
-  <article><h3>别人已经做过什么</h3><p>2013 年的 PBR 研究利用增量识别结果预测是否理解插话，动态决定暂停或恢复。已有产品也提供软插话机制。</p></article>
-  <article><h3>我们实际做了什么</h3><p>把相同起声条件下的直接取消与先暂停再判断放在同一套网页链路中。现版使用已有文本规则判断，超时后恢复。这里没有训练新的识别模型。</p></article>
-  <article><h3>为什么可能有用</h3><p>声音开始时，系统还不知道用户要说什么。暂时停住并保留播放位置，给文字判断留出时间。若确实只是附和，就有机会接着说。</p></article>
-  <article><h3>什么时候可能更差</h3><p>识别错了、用户说得含糊或等待太久时，真正的请求可能被忽略。即使判断正确，附和也会造成停顿。当前使用固定超时，尚未实现证据质量驱动的动态等待。</p></article>
- </div>
- <details class="learn-tech"><summary>前人研究和产品资料</summary>
-  <ul>
-   <li><a href="https://aclanthology.org/W13-4063/" target="_blank" rel="noopener">Selfridge 等，SIGDIAL 2013，Continuously Predicting and Processing Barge-in</a>。论文使用增量识别稳定性与自适应阈值，和本网站的文本规则方案有所不同。</li>
-   <li><a href="https://docs.livekit.io/agents/logic/turns/adaptive-interruption-handling/" target="_blank" rel="noopener">LiveKit 自适应插话文档</a>。产品文档介绍用声学模型区分附和与主动插话。这里作为已有能力的例子。</li>
-  </ul>
- </details>
- <div class="learn-measure"><strong>什么才算值得继续研究的改进？</strong>
-  <p>在同样的声音和识别条件下，记录误取消率、真正打断的成功率和等待时间。还应与已有的软插话方法比较。只有结果支持，才能说明在哪些场景有优势。</p>
- </div>
-</section>
-<details><summary>检查模型服务连接</summary><button id="probe">检查端口</button><p id="probeResult">尚未检查。端口可连接不代表模型推理成功。</p></details>
-<p id="hostHelp" hidden>在线模拟可直接体验。真实语音需要在电脑上启动已配置的本地服务，运行
-<code>python course_duplex/server.py --allow-github-pages</code>，再检查端口并选择真实语音。浏览器可能要求允许本地网络访问。</p>
-<section id="experiment"><h2>动手对比</h2><div class="controls"><label>运行模式 <select id="mode"><option value="mock">模拟模式</option><option value="real">真实语音服务</option></select></label>
-<label>策略 <select id="strategy"><option value="direct">直接取消</option><option value="two">先暂停再判断</option></select></label>
-<label>判断超时（毫秒） <input id="timeout" type="number" value="4000" min="100" max="10000"></label></div>
-<p id="state" role="status">空闲</p><button id="start">开始会话</button><button id="end" disabled>结束会话</button>
-<button id="mic" disabled>启用麦克风</button><small id="micStatus">麦克风关闭</small><p id="error" role="alert"></p></section>
-<div class="grid"><section><h2>语音对话</h2><div id="chat" aria-live="polite"></div>
-<label>调试文字 <input id="text" placeholder="模拟模式可输入文字"></label><button id="send">发送</button>
-<p><button id="demo">开始示例回答</button></p>
-<details><summary>手动播放控制（试验外调试）</summary>
-<button id="manualPause">暂停</button><button id="manualResume">恢复</button><button id="manualCancel">取消</button></details>
-<div id="mockPanel"><h3>模拟插话</h3><select id="script"><option>嗯，对</option><option>停一下，用一句话说。</option><option>先别讲这个，解释一下共振峰。</option></select><button id="inject">发送模拟插话</button></div>
-<p><small>真实模式请用麦克风讲话。模拟模式使用测试文字和系统朗读。</small></p></section>
-<section><h2>实验记录</h2><label>场景 <select id="scenario"><option>附和</option><option>明确打断</option><option>新请求</option></select></label>
-<label>真实意图 <select id="truth"><option value="continue">无需取消</option><option value="interrupt">需要取消</option><option value="uncertain">不确定</option></select></label>
-<label>来源 <select id="source"><option value="simulation">模拟</option><option value="live">真人实时</option><option value="replay">录音重放</option></select></label>
-<label>安排 <select id="order"><option value="alternate">交替</option><option value="random">随机</option></select></label><button id="next">安排下一次</button>
-<p><button id="trial">开始试验</button></p>
-<label>实际结果 <select id="outcome"><option value="unmeasured">未测</option><option value="success">成功</option><option value="failure">失败</option><option value="uncertain">不确定</option></select></label>
-<label><input id="correct" type="checkbox">恢复或新请求处理正确</label><label>备注 <input id="note"></label>
-<button id="finish">结束试验</button><button id="json">导出 JSON</button><button id="csv">导出 CSV</button><button id="clear">清除记录</button>
-<div id="stats">暂无试验</div></section></div>
-<section><h2>判断过程</h2><ol id="timeline"></ol><details><summary>诊断信息与计时口径</summary>
-<p>时长使用浏览器单调时钟。暂停和取消是软件操作，实际声学停止延迟未测。服务端时间独立记录。录音不保存。</p><pre id="diagnostic"></pre></details></section>
-<script src="./explainer.js"></script><script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script>
-</main></body></html>
+ <section class="experiment-records"><div class="section-heading"><div><p class="eyebrow">公平对比 / 人工核验</p><h2>一次插话，一条实验记录。</h2></div><span id="trialIndicator" class="badge">未开始试验</span></div>
+  <p class="section-intro">建议流程：选场景与真实意图 → 开始会话 → 播放回答 → 开始试验并插话 → 核对结果 → 结束试验。换策略前先结束会话。</p>
+  <div class="trial-layout">
+   <div class="trial-step"><h3><span>1</span>设置与开始</h3>
+    <label>场景<select id="scenario"><option>附和</option><option>明确打断</option><option>新请求</option></select></label>
+    <label>真实意图<select id="truth"><option value="continue">无需取消</option><option value="interrupt">需要取消</option><option value="uncertain">不确定</option></select></label>
+    <label>输入来源<select id="source"><option value="simulation">模拟</option><option value="live">真人实时</option><option value="replay">录音重放</option></select></label>
+    <label>策略安排<select id="order"><option value="alternate">交替</option><option value="random">随机</option></select></label>
+    <div><button id="next" class="outline">安排下一次策略</button><button id="trial">开始试验</button></div>
+   </div>
+   <div class="trial-step"><h3><span>2</span>核对与结束</h3>
+    <label>实际结果<select id="outcome"><option value="unmeasured">未测</option><option value="success">成功</option><option value="failure">失败</option><option value="uncertain">不确定</option></select></label>
+    <label class="checkbox-label"><input id="correct" type="checkbox">恢复或新请求处理正确</label>
+    <label class="full-label">备注<input id="note" placeholder="记录误判、等待、旧音频回流等现象"></label>
+    <button id="finish">结束试验并保存</button>
+   </div>
+  </div>
+  <div class="results-header"><div><h3>策略对比结果</h3><p class="muted">真实与模拟分别统计。未测不是0，少量样本不代表普遍效果。</p></div><div><button id="json" class="outline">导出 JSON</button><button id="csv" class="outline">导出 CSV</button><button id="clear" class="ghost danger">清除记录</button></div></div>
+  <div id="stats">暂无试验</div>
+  <details><summary>如何理解指标？</summary><p>误取消率：无需取消却被取消的次数 ÷ 已核验的无需取消试验数。打断成功率：成功取消且正确处理的次数 ÷ 已核验的需取消试验数。未测及不确定的试验单独显示。停止延迟从收到起声事件开始计算，到执行软件停止为止，不能等同于扬声器真实停止时间。两阶段策略可能先暂停、后取消，两者时间应分别理解。</p></details>
+ </section>
+</div>
+<footer><a class="brand-footer" href="#top">会听，也会让话</a><span>让机制看得见，让结论有依据。</span><a href="../">返回博客 ↗</a></footer>
+</main>
+<script src="./explainer.js"></script><script src="./metrics.js"></script><script src="./page-mock.js"></script><script src="./app.js"></script><script src="./presentation.js"></script>
+</body></html>
+
+
